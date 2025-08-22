@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en" data-theme="base">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Tools — Dashboard • Stopwatch • Authorisations</title>
+
+<style>
+/* ===================== Base tokens ===================== */
+:root{
+--bg:#f7f7fb; --panel:#ffffff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --acc:#2563eb;
+--field:#ffffff; --good:#16a34a; --warn:#f59e0b; --bad:#dc2626;
+--mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", monospace;
+--sans: Inter, Segoe UI, system-ui, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{background:var(--bg);color:var(--ink);min-height:100%;background-repeat:no-repeat;background-size:cover;background-attachment:fixed}
+body{background:transparent;color:inherit;font-family:var(--sans)}
+.wrap{max-width:1200px;margin:22px auto;padding:0 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+h1{margin:0;font-size:20px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:800;text-transform:uppercase;letter-spacing:.35px}
+.tab.active{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc),transparent 75%)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.35px}
+input,select,textarea{background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input[type="number"]{width:120px}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;padding:8px 12px;border-radius:10px;font-weight:800;letter-spacing:.3px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kbox{border:1px solid var(--line);border-radius:10px;padding:10px}
+.k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.35px}
+.v{font-family:var(--mono);font-weight:800;font-size:20px}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-weight:800}
+.ok{background:#ecfdf5;color:#065f46;border-color:#bbf7d0}
+.wr{background:#fffbeb;color:#92400e;border-color:#fde68a}
+.bd{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.cols{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.center{text-align:center}
+.meter{height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.meter>span{display:block;height:100%;background:var(--acc);width:0%}
+.pill{display:inline-block;padding:4px 8px;border-radius:999px;border:1px solid var(--line)}
+.small{font-size:12px;color:var(--muted)}
+.hidden{display:none}
+table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+th{color:var(--muted);text-transform:uppercase;letter-spacing:.35px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+.kpi4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.bar{height:14px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--panel) 92%, black 8%)}
+.fill{height:100%;width:0%}
+.el-grid{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:10px;align-items:end}
+@media (max-width:900px){ .el-grid{grid-template-columns:repeat(2,1fr)} }
+.input-lg{padding:10px 12px;border-radius:10px;font-weight:700}
+
+.alert{border:1px dashed var(--line);border-radius:10px;padding:10px}
+.alert.ok{border-color:var(--good);color:var(--good)}
+.alert.warn{border-color:var(--warn);color:var(--warn)}
+.alert.bad{border-color:var(--bad);color:var(--bad)}
+</style>
+
+<!-- ================== WOW THEME PACK (condensed tokens) ================== -->
+<style>
+/* NEON */
+[data-theme="neon"]{--bg: radial-gradient(1200px 800px at 18% 8%, #0b1220, #020617);--panel: rgba(16,24,44,.9);--ink:#ecfeff;--muted:#9ed3ff;--line:#1f2a44;--acc:#22d3ee;--field:rgba(8,16,28,.85);}
+[data-theme="neon"] .card{backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,.5), 0 0 0 1px rgba(0,255,209,.12) inset;border-color:#17325a}
+[data-theme="neon"] .btn{background:linear-gradient(180deg,#76c5ff,#3b8eff);border:0}
+[data-theme="neon"] .fill{background:linear-gradient(90deg,#00ffd1,#66aaff)}
+
+/* HALLOWEEN */
+[data-theme="halloween"]{--bg: radial-gradient(1200px 720px at 50% -12%, #1f0f0c, #0f0909 55%, #050405);--panel:#1a1210;--ink:#ffeedd;--muted:#fbbf93;--line:#3a241c;--acc:#fb923c;--field:#181012;}
+[data-theme="halloween"] .fill{background:linear-gradient(90deg,#ffb25f,#f97316)}
+
+/* RETRO */
+[data-theme="retro"]{--bg: radial-gradient(1200px 700px at 50% -8%, #2a1540 0%, #160b22 45%, #0a0610 100%);--panel:#1b0f24;--ink:#ffe6cc;--muted:#f9c6ff;--line:#3a184a;--acc:#01f0ff;--field:#20122f;}
+[data-theme="retro"] .fill{background:linear-gradient(90deg,#01f0ff,#ffd166)}
+
+/* CHRISTMAS */
+[data-theme="christmas"]{--bg: radial-gradient(1200px 760px at 50% -12%, #123124 0%, #0c1d16 55%, #07120d 100%);--panel:#122019;--ink:#fffdf7;--muted:#d7efe0;--line:#1c3a2b;--acc:#23c46a;--field:#0f2118;}
+[data-theme="christmas"] .fill{background:linear-gradient(90deg,#23c46a,#e21e2b)}
+
+/* GOTHAM NOIR */
+[data-theme="gothamnoir"]{--bg: linear-gradient(160deg,#0b0c10 0%,#0f1218 55%,#090a0d 100%);--panel:#141720;--ink:#e9edf2;--muted:#aab3bf;--line:#2c2f38;--acc:#ffd84a;--field:#0f1420;}
+[data-theme="gothamnoir"] .fill{background:linear-gradient(90deg,#5aa0ff,#ffd84a)}
+
+/* GALACTIC */
+[data-theme="galactic"]{--bg:#080a14;--panel:#0e1b2e;--ink:#e8f3ff;--muted:#9eb8da;--line:#1a2a40;--acc:#66b8ff;--field:#0c1422;}
+[data-theme="galactic"] .fill{background:linear-gradient(90deg,#66b8ff,#f6d04d)}
+</style>
+
+<!-- ============ Universal “white bits” patch (place AFTER themes) ============ -->
+<style>
+/* Flip native control chrome to dark for non-base themes */
+[data-theme]:not([data-theme="base"]){ color-scheme: dark; }
+/* Options popup (where supported) */
+select option{ background:var(--panel); color:var(--ink); }
+/* Remove number spinners */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0 }
+input[type="number"]{ -moz-appearance:textfield }
+/* WebKit date/time pieces */
+input[type="time"]::-webkit-datetime-edit,
+input[type="date"]::-webkit-datetime-edit,
+input[type="month"]::-webkit-datetime-edit,
+input[type="datetime-local"]::-webkit-datetime-edit{ color:var(--ink); background:transparent }
+input[type="time"]::-webkit-datetime-edit-fields-wrapper,
+input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+input[type="month"]::-webkit-datetime-edit-fields-wrapper,
+input[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper{ background:transparent }
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator{ filter:invert(80%); opacity:.85 }
+/* Autofill */
+input:-webkit-autofill, select:-webkit-autofill, textarea:-webkit-autofill{
+-webkit-text-fill-color:var(--ink); box-shadow:0 0 0 1000px var(--field) inset; transition:background-color 9999s
+}
+/* Accent color for checkbox/radio */
+input[type="checkbox"],input[type="radio"]{ accent-color:var(--acc) }
+</style>
+
+<style>
+/* ===== Full-page theme background hardening ===== */
+/* Provide a solid fallback per theme to avoid any white at edges */
+:root{ --bg-solid:#0b1220; } /* default; individual themes override below */
+[data-theme="neon"]       { --bg-solid:#020617; }
+[data-theme="halloween"]  { --bg-solid:#050405; }
+[data-theme="retro"]      { --bg-solid:#0a0610; }
+[data-theme="christmas"]  { --bg-solid:#07120d; }
+[data-theme="gothamnoir"] { --bg-solid:#090a0d; }
+[data-theme="galactic"]   { --bg-solid:#080a14; }
+
+/* Use the solid color underneath the gradient on html to prevent flash */
+html{ background-color: var(--bg-solid); }
+
+/* iOS/Safari overscroll fix: fixed gradient layer beneath content */
+body::before{
+  content:"";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+  background-repeat: no-repeat;
+  background-size: cover;
+  will-change: transform;
+}
+
+/* Make sure main wrapper never introduces a white panel */
+.wrap{ background: transparent !important; }
+</style>
+
+</head>
+
+<body>
+<div class="wrap">
+<header>
+<div class="row">
+<h1>Agent Tools</h1>
+<nav>
+<button class="tab active" data-tab="dash">Dashboard</button>
+<button class="tab" data-tab="sw">Stopwatch</button>
+<button class="tab" data-tab="auth">Authorisations</button>
+</nav>
+</div>
+<div class="row">
+<label>Theme</label>
+<select id="themeSel">
+<option value="base">Base</option>
+<option value="neon">Neon Cyberpunk</option>
+<option value="halloween">Halloween 🎃</option>
+<option value="retro">Retro Arcade</option>
+<option value="christmas">Christmas 🎄</option>
+<option value="gothamnoir">Gotham Noir</option>
+<option value="galactic">Galactic Minimal</option>
+</select>
+<button id="exportBtn" class="btn alt">Export</button>
+<input id="importFile" type="file" accept=".json" class="hidden">
+<button id="importBtn" class="btn alt">Import</button>
+<button id="restartBtn" class="btn">Restart</button>
+</div>
+</header>
+
+<!-- ================= DASHBOARD ================= -->
+<section id="dash">
+<div class="card">
+<div class="row">
+<label>Employment</label>
+<select id="role"><option value="FT">Full-time (7.6h)</option><option value="PT">Part-time (7.2h)</option></select>
+<label>Month</label><input id="month" type="month">
+<label>Workdays</label><input id="workdays" type="number" value="21">
+<label>Sick counts to attendance?</label>
+<select id="sickCounts"><option value="yes" selected>Yes</option><option value="no">No</option></select>
+<label>Hourly rate</label><input id="rate" type="number" step="0.01" value="27.16">
+<button class="btn" onclick="calcDash()">Recalculate</button>
+</div>
+<div class="small">Workdays auto-calc ignores public holidays.</div>
+</div>
+
+<div class="cols">
+<div class="card">
+<b>Simple Absence</b>
+<div class="row" style="margin-top:8px">
+<label>Sick (days)</label><input id="sick" type="number" step="0.5" value="0">
+<label>LWOP (days)</label><input id="lwop" type="number" step="0.5" value="0">
+<label>NCNS (days)</label><input id="ncns" type="number" step="0.5" value="0">
+<button class="btn" onclick="calcDash()">Update</button>
+</div>
+
+<div style="margin-top:14px">
+<div class="k">Early Leave — Today</div>
+<div class="el-grid" style="margin-top:6px">
+<div><div class="small">Start</div><input id="rosterStart" type="time" class="input-lg" value="08:00"></div>
+<div><div class="small">End</div><input id="rosterEnd" type="time" class="input-lg" value="16:00"></div>
+<div><div class="small">Went Home</div><input id="wentHome" type="time" class="input-lg"></div>
+<div><div class="small">Reason</div>
+<select id="earlyReason" class="input-lg">
+<option value="none" selected>—</option>
+<option value="sick">Sick</option>
+<option value="lwop">LWOP</option>
+<option value="ncns">NCNS</option>
+<option value="etime">Etime</option>
+</select>
+</div>
+</div>
+<div class="row" style="margin-top:8px">
+<button class="btn" id="calcEarlyBtn">Calculate day</button>
+<span class="pill" id="daySummary">Worked: 0.0h • Absent: 0.0h</span>
+<button class="btn alt" id="addEarlyBtn" title="Add these absent hours to this month">Add to Month</button>
+</div>
+<div class="small">Breaks auto-deducted (30min). Employment toggles 7.6/7.2h base.</div>
+</div>
+
+<div class="kpis" style="margin-top:14px">
+<div class="kbox"><div class="k">Scheduled hours</div><div class="v" id="schedH">—</div></div>
+<div class="kbox"><div class="k">Absent hours</div><div class="v" id="absH">—</div></div>
+<div class="kbox"><div class="k">Attendance %</div><div class="v"><span id="att" class="badge">—</span></div></div>
+<div class="kbox"><div class="k">Pay lost</div><div class="v" id="lost">$0.00</div></div>
+</div>
+
+<div class="card" id="forecastAtt" style="margin-top:12px">
+<b>Attendance Forecast</b>
+<div class="small" style="margin-top:6px">Based on your current month entries.</div>
+<div class="cols2" style="margin-top:8px">
+  <div class="kbox"><div class="k">If no more absences</div><div class="v" id="attIfHold">—%</div></div>
+  <div class="kbox"><div class="k">If same pace continues</div><div class="v" id="attIfPace">—%</div></div>
+  <div class="kbox"><div class="k">Hours you can still miss & stay ≥95%</div><div class="v" id="attAllowance">— h</div></div>
+  <div class="kbox"><div class="k">Projected pay lost</div><div class="v" id="payProj">$0.00</div></div>
+</div>
+<div class="small" id="attAdvice" style="margin-top:6px">—</div>
+</div>
+<div class="meter" style="margin-top:10px"><span id="meterBar"></span></div>
+
+<div class="cols2" style="margin-top:12px">
+<div class="kbox"><div class="k">Sick (hrs)</div><div class="v" id="sumSick">0.0 h</div></div>
+<div class="kbox"><div class="k">LWOP (hrs)</div><div class="v" id="sumLwop">0.0 h</div></div>
+<div class="kbox"><div class="k">NCNS (hrs)</div><div class="v" id="sumNcns">0.0 h</div></div>
+<div class="kbox"><div class="k">Etime (hrs)</div><div class="v" id="sumEtime">0.0 h</div></div>
+</div>
+</div>
+
+<!-- Small help / notes -->
+<div class="card">
+<b>Notes</b>
+<ul style="margin:8px 0 0 18px; padding:0">
+<li>Etime does not reduce attendance but does reduce pay.</li>
+<li>Pay lost = (Sick + LWOP + NCNS + Etime) hours × rate.</li>
+<li>Use “Add to Month” to record today’s early leave into a bucket.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ================= STOPWATCH ================= -->
+<section id="sw" class="hidden">
+<div class="grid">
+<div class="card">
+<div class="row" style="justify-content:space-between">
+<div class="row">
+<label>Agent</label><input id="agent" placeholder="Your name">
+<label>Target AHT (sec)</label><input id="targetAHT" type="number" value="1100" style="width:120px">
+</div>
+<div class="row">
+<label>Skillset</label>
+<select id="skillset" style="min-width:160px">
+<option value="INDT1">INDT1</option>
+<option value="BT1">BT1</option>
+<option value="BT2Debt">BT2 & Debt</option>
+<option value="LAP">LAP</option>
+<option value="SuperINDT2">Super / INDT2</option>
+<option value="Complaints">Complaints</option>
+<option value="B50">B50</option>
+<option value="DebtT1Only" selected>Debt T1 Only</option>
+</select>
+<label class="small"><input type="checkbox" id="linkAHT" checked> AHT follows Skillset</label>
+<label>Shift</label>
+<select id="shiftLen" style="min-width:110px">
+<option value="7.6" selected>7.6 hours</option>
+<option value="7.2">7.2 hours</option>
+</select>
+<label>Target Calls</label><input id="targetCalls" type="number" value="25" style="width:90px">
+</div>
+</div>
+
+<div class="row" style="margin-top:6px;">
+<span class="pill" id="holdPill">Hold ≤ 470s</span>
+<span class="pill" id="acwPill">ACW ≤ 280s</span>
+</div>
+
+<div class="kpi4" style="margin-top:10px">
+<div class="kbox"><div class="k">Talk</div><div class="v" id="kTalk">0s</div></div>
+<div class="kbox" id="boxHold"><div class="k">Hold <span class="small" id="kHoldSegs">(0 segs)</span></div><div class="v" id="kHold">0s</div></div>
+<div class="kbox" id="boxACW"><div class="k">ACW</div><div class="v" id="kACW">0s</div></div>
+<div class="kbox"><div class="k">Total AHT</div><div class="v" id="kAHT">0s</div></div>
+</div>
+
+<div class="row" style="justify-content:center;margin-top:8px">
+<button id="start" class="btn">Start</button>
+<button id="hold" class="btn alt">Hold</button>
+<button id="resume" class="btn alt">Resume</button>
+<button id="end" class="btn alt">End</button>
+<button id="acwEnd" class="btn">End ACW & Save</button>
+<button id="resetSW" class="btn alt">Reset</button>
+</div>
+
+<div class="row" style="gap:14px;margin-top:10px">
+<div style="flex:1">
+<div class="row" style="justify-content:space-between">
+<div>Target AHT</div><div id="targetBadge" class="pill">1100s</div>
+</div>
+<div class="bar"><div id="ahtFill" class="fill"></div></div>
+<div class="small" id="ahtStatus">On target</div>
+</div>
+<div style="flex:1">
+<div class="row" style="justify-content:space-between">
+<div>Calls Today</div><div id="callsBadge" class="pill">0 / 25</div>
+</div>
+<div class="bar"><div id="callsFill" class="fill"></div></div>
+<div class="small" id="callsStatus">Projected 0</div>
+</div>
+</div>
+
+<div class="row" style="margin-top:8px; gap:10px;">
+<span class="pill" id="avgHoldPill">Avg Hold/call: 0s</span>
+<span class="pill" id="avgAcwPill">Avg ACW/call: 0s</span>
+</div>
+</div>
+
+<div class="card">
+<div class="row" style="justify-content:space-between">
+<div><b>Today’s Log</b> <span class="small">(latest first)</span></div>
+<div class="row">
+<button id="exportCSV" class="btn alt">Export CSV</button>
+<input id="importCSV" type="file" accept=".csv" class="hidden">
+<button id="importCSVBtn" class="btn alt">Import CSV</button>
+<button id="resetToday" class="btn">Reset Today</button>
+</div>
+</div>
+
+<table id="logTbl" style="margin-top:6px">
+<thead><tr><th>#</th><th>Talk</th><th>Hold</th><th>ACW</th><th>Segs</th><th>Total</th><th class="center">Over?</th></tr></thead>
+<tbody></tbody>
+<tfoot>
+<tr>
+<td id="tfCount" class="v">0</td>
+<td id="tfTalk" class="v">0s</td>
+<td id="tfHold" class="v">0s</td>
+<td id="tfACW" class="v">0s</td>
+<td id="tfSegs" class="v">0</td>
+<td id="tfTotal" class="v">0s</td>
+<td id="tfOver" class="center v">AHT: 00:00</td>
+</tr>
+</tfoot>
+</table>
+<div class="card" id="forecastLog" style="margin-top:12px">
+<b>Today’s Log Forecast</b>
+<div class="cols2" style="margin-top:8px">
+  <div class="kbox"><div class="k">Avg AHT so far</div><div class="v" id="ahtSoFar">0s</div></div>
+  <div class="kbox"><div class="k">Projected calls @ current AHT</div><div class="v" id="projCallsNow">0</div></div>
+  <div class="kbox"><div class="k">Projected calls @ target AHT</div><div class="v" id="projCallsTarget">0</div></div>
+  <div class="kbox"><div class="k">Gap to target (calls)</div><div class="v" id="projGapCalls">0</div></div>
+</div>
+<div class="small" id="logAdvice" style="margin-top:6px">—</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- ================= AUTHORISATIONS ================= -->
+<section id="auth" class="hidden">
+<div class="card">
+<div class="row">
+<label>Request Type</label>
+<select id="reqType">
+<option value="plan" selected>Payment Plan</option>
+<option value="remission">Remission</option>
+</select>
+<label>Client Type</label>
+<select id="clientType">
+<option value="standard" selected>Standard</option>
+<option value="sophisticated">Sophisticated</option>
+</select>
+<span class="small">Limits: Plan — Standard $500k, Sophisticated → check scripting. Remission — Standard $75k, Sophisticated $10k.</span>
+</div>
+</div>
+
+<!-- Payment Plan -->
+<div id="planBox" class="card">
+<b>Payment Plan</b>
+<div class="row" style="margin-top:8px">
+<label>Total Debt ($)</label><input id="ppDebt" type="number" min="0" step="0.01" placeholder="e.g. 12500">
+<label>Payment Frequency</label>
+<select id="ppFreq"><option value="weekly">Weekly</option><option value="fortnightly">Fortnightly</option><option value="monthly" selected>Monthly</option></select>
+<label>Payment Amount ($)</label><input id="ppAmount" type="number" min="0" step="0.01" placeholder="e.g. 200">
+<button class="btn" id="ppCalcBtn">Calculate</button>
+</div>
+
+<div class="cols2" style="margin-top:10px">
+<div class="kbox"><div class="k">36-month breakdown</div>
+<div class="v" id="pp36">—</div>
+<div class="small">Weekly / FN / Monthly amounts needed to clear in 36 months.</div>
+</div>
+<div class="kbox"><div class="k">Time to clear at chosen amount</div>
+<div class="v" id="ppEta">—</div>
+<div class="small">Based on Total Debt and Payment Amount at selected frequency.</div>
+</div>
+</div>
+
+<div id="ppAuth" class="alert" style="margin-top:10px">Enter values to assess authorisation.</div>
+</div>
+
+<!-- Remission -->
+<div id="remBox" class="card hidden">
+<b>Remission</b>
+<div class="row" style="margin-top:8px">
+<label>Requested Remission ($)</label><input id="rmAmt" type="number" min="0" step="0.01" placeholder="e.g. 7500">
+<button class="btn" id="rmCheckBtn">Check</button>
+</div>
+<div id="rmAuth" class="alert" style="margin-top:10px">Enter a remission amount to assess authorisation.</div>
+</div>
+</section>
+</div>
+
+<script>
+/* ================= Keys / State ================= */
+const LS_DASH='agent_dash_allin_v4';
+let calls=[];
+
+/* ================= Helpers ================= */
+const $=id=>document.getElementById(id);
+const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0;}
+function parseTime(t){ if(!t) return null; const [h,m]=t.split(':').map(Number); return h*60+m; }
+function hoursPerDay(){ return ($('role').value==='FT') ? 7.6 : 7.2; }
+
+/* ================= Theme & Tabs ================= */
+$('themeSel').addEventListener('change',e=> document.documentElement.setAttribute('data-theme', e.target.value));
+document.querySelectorAll('.tab').forEach(b=>{
+b.addEventListener('click', ()=>{
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+const k=b.dataset.tab;
+['dash','sw','auth'].forEach(id=> $(id).classList.toggle('hidden', id!==k));
+});
+});
+
+/* ================= Dashboard ================= */
+const dashState = { sum:{sick:0,lwop:0,ncns:0,etime:0} };
+function bizDays(ym){
+if(!ym) return 20; const [Y,M]=ym.split('-').map(Number);
+const d=new Date(Y,M-1,1); let c=0; while(d.getMonth()===M-1){ const k=d.getDay(); if(k!==0&&k!==6) c++; d.setDate(d.getDate()+1); } return c;
+}
+$('month').addEventListener('change',()=>{ const wd=bizDays($('month').value); $('workdays').value=wd; saveDash(); calcDash(); });
+['role','workdays','sickCounts','rate','sick','lwop','ncns'].forEach(id=>{
+$(id).addEventListener('input', ()=>{ saveDash(); calcDash(); });
+$(id).addEventListener('change', ()=>{ saveDash(); calcDash(); });
+});
+function calcDash(){
+const sickDays=n($('sick').value), lwopDays=n($('lwop').value), ncnsDays=n($('ncns').value);
+const sickCounts=($('sickCounts').value==='yes'); const rate=n($('rate').value)||27.16;
+const hpd=hoursPerDay(), workdays=n($('workdays').value), schedHours=workdays*hpd;
+const sickH=(sickCounts?sickDays*hpd:0), lwopH=lwopDays*hpd, ncnsH=ncnsDays*hpd;
+const absent=sickH+lwopH+ncnsH + dashState.sum.sick + dashState.sum.lwop + dashState.sum.ncns;
+const attendance=(workdays>0)?Math.max(0,(schedHours-absent)/schedHours)*100:100;
+const lost=(sickH+lwopH+ncnsH + dashState.sum.sick + dashState.sum.lwop + dashState.sum.ncns + dashState.sum.etime) * rate;
+
+$('schedH').textContent=schedHours.toFixed(1)+' h';
+$('absH').textContent=absent.toFixed(1)+' h';
+const b=$('att'); b.textContent=attendance.toFixed(2)+'%'; b.className='badge '+(attendance>=95?'ok':(attendance>=93?'wr':'bd'));
+$('lost').textContent='$'+lost.toFixed(2);
+$('meterBar').style.width=Math.max(0,Math.min(100,attendance)).toFixed(1)+'%';
+$('sumSick').textContent=(sickH+dashState.sum.sick).toFixed(1)+' h';
+$('sumLwop').textContent=(lwopH+dashState.sum.lwop).toFixed(1)+' h';
+$('sumNcns').textContent=(ncnsH+dashState.sum.ncns).toFixed(1)+' h';
+$('sumEtime').textContent=(dashState.sum.etime).toFixed(1)+' h';
+saveDash();
+updateAttendanceForecast();
+}
+function calcEarly(){
+const s=parseTime($('rosterStart').value), e=parseTime($('rosterEnd').value), h=parseTime($('wentHome').value);
+if(s==null||e==null||h==null||h<=s||e<=s){ $('daySummary').textContent='Worked: 0.0h • Absent: 0.0h'; return {worked:0,absent:0}; }
+const br=30, sched=Math.max(0,e-s-br), worked=Math.max(0,Math.min(h,e)-s-br), absent=Math.max(0,sched-worked);
+$('daySummary').textContent=`Worked: ${(worked/60).toFixed(1)}h • Absent: ${(absent/60).toFixed(1)}h`; return {worked:worked/60, absent:absent/60};
+}
+$('calcEarlyBtn').addEventListener('click', calcEarly);
+$('addEarlyBtn').addEventListener('click', ()=>{
+const r=calcEarly(); if(!r||r.absent<=0) return alert('No absent time to add.');
+const reason=$('earlyReason').value;
+if(reason==='sick') dashState.sum.sick+=r.absent;
+else if(reason==='lwop') dashState.sum.lwop+=r.absent;
+else if(reason==='ncns') dashState.sum.ncns+=r.absent;
+else if(reason==='etime') dashState.sum.etime+=r.absent;
+else dashState.sum.sick+=r.absent;
+saveDash(); calcDash(); alert('Added to month.');
+});
+function saveDash(){
+try{ const payload={role:$('role').value, month:$('month').value, workdays:$('workdays').value, sickCounts:$('sickCounts').value, rate:$('rate').value, sick:$('sick').value, lwop:$('lwop').value, ncns:$('ncns').value, sum:dashState.sum, theme:document.documentElement.getAttribute('data-theme')||'base'};
+localStorage.setItem(LS_DASH, JSON.stringify(payload)); }catch(e){}
+}
+function loadDash(){
+try{ const raw=localStorage.getItem(LS_DASH); if(!raw) return; const d=JSON.parse(raw);
+['role','month','workdays','sickCounts','rate','sick','lwop','ncns'].forEach(k=>{ if(d[k]!==undefined) $(k).value=d[k]; });
+if(d.sum) dashState.sum=Object.assign({sick:0,lwop:0,ncns:0,etime:0}, d.sum); if(d.theme){ document.documentElement.setAttribute('data-theme',d.theme); $('themeSel').value=d.theme; }
+}catch(e){}
+}
+
+/* ================= Stopwatch ================= */
+const SKILL = { INDT1:{hold:220, acw:180, aht:1100}, BT1:{hold:200, acw:160, aht:1100}, BT2Debt:{hold:180, acw:200, aht:1100}, LAP:{hold:60, acw:200, aht:1100}, SuperINDT2:{hold:180, acw:180, aht:1100}, Complaints:{hold:160, acw:240, aht:1100}, B50:{hold:60, acw:100, aht:1100}, DebtT1Only:{hold:470, acw:280, aht:1100} };
+let holdTarget=SKILL['DebtT1Only'].hold, acwTarget=SKILL['DebtT1Only'].acw;
+const kTalk=$('kTalk'), kHold=$('kHold'), kACW=$('kACW'), kAHT=$('kAHT'); let timerTalk=null,timerHold=null,timerACW=null; let cur={talk:0, hold:0, acw:0, hSegs:0, state:'idle'};
+function updTimes(){
+kTalk.textContent=cur.talk+'s'; kHold.textContent=cur.hold+'s'; $('kHoldSegs').textContent=`(${cur.hSegs||0} segs)`; kACW.textContent=cur.acw+'s'; kAHT.textContent=(cur.talk+cur.hold+cur.acw)+'s';
+const holdOver=cur.hold>holdTarget, acwOver=cur.acw>acwTarget;
+$('boxHold').classList.toggle('bd',holdOver); $('boxACW').classList.toggle('bd',acwOver); $('holdPill').classList.toggle('bd',holdOver); $('acwPill').classList.toggle('bd',acwOver);
+renderAHTBar();
+}
+function start(){ if(timerTalk) return; cur={talk:0,hold:0,acw:0,hSegs:0,state:'talk'}; timerTalk=setInterval(()=>{cur.talk++; updTimes();},1000); }
+function hold(){ if(!timerTalk) return; clearInterval(timerTalk); timerTalk=null; cur.state='hold'; cur.hSegs++; timerHold=setInterval(()=>{cur.hold++; updTimes();},1000); }
+function resume(){ if(!timerHold) return; clearInterval(timerHold); timerHold=null; cur.state='talk'; timerTalk=setInterval(()=>{cur.talk++; updTimes();},1000); }
+function end(){ if(timerTalk){clearInterval(timerTalk);timerTalk=null;} if(timerHold){clearInterval(timerHold);timerHold=null;} if(!timerACW){cur.state='acw'; timerACW=setInterval(()=>{cur.acw++; updTimes();},1000);} }
+function acwEnd(){ if(timerACW){clearInterval(timerACW);timerACW=null;} cur.state='done'; const rec={t:Date.now(), talk:cur.talk, hold:cur.hold, acw:cur.acw, hSegs:cur.hSegs, total:(cur.talk+cur.hold+cur.acw)}; calls.unshift(rec); updLog(); renderTargetBars(); renderAverages(); cur={talk:0,hold:0,acw:0,hSegs:0,state:'idle'}; updTimes(); }
+$('start').addEventListener('click', start); $('hold').addEventListener('click', hold); $('resume').addEventListener('click', resume); $('end').addEventListener('click', end); $('acwEnd').addEventListener('click', acwEnd);
+$('resetSW').addEventListener('click', ()=>{ if(timerTalk){clearInterval(timerTalk);timerTalk=null;} if(timerHold){clearInterval(timerHold);timerHold=null;} if(timerACW){clearInterval(timerACW);timerACW=null;} cur={talk:0,hold:0,acw:0,hSegs:0,state:'idle'}; updTimes(); });
+function setSkillTargets(){
+const t=SKILL[$('skillset').value]||SKILL['DebtT1Only']; holdTarget=t.hold; acwTarget=t.acw;
+$('holdPill').textContent=`Hold ≤ ${holdTarget}s`; $('acwPill').textContent=`ACW ≤ ${acwTarget}s`;
+if($('linkAHT').checked){ $('targetAHT').value=t.aht; $('targetBadge').textContent=t.aht+'s'; }
+updTimes(); updLog();
+}
+$('skillset').addEventListener('change', setSkillTargets); $('linkAHT').addEventListener('change', setSkillTargets);
+
+function setTargetsByShift(){ const hrs=parseFloat($('shiftLen').value||'7.6'); $('targetCalls').value=(hrs>=7.6)?25:24; renderTargetBars(); }
+$('shiftLen').addEventListener('change', setTargetsByShift); $('targetCalls').addEventListener('input', renderTargetBars);
+
+const ahtFill=$('ahtFill'), ahtStatus=$('ahtStatus'), targetBadge=$('targetBadge'); const callsBadge=$('callsBadge'), callsFill=$('callsFill'), callsStatus=$('callsStatus');
+function renderAHTBar(){ const tot=cur.talk+cur.hold+cur.acw, tgt=Math.max(1, parseInt($('targetAHT').value||'1100',10)); const pct=Math.min(100, Math.round((tot/tgt)*100)); ahtFill.style.width=pct+'%'; ahtStatus.textContent= tot<=tgt ? 'On target' : 'Over target'; targetBadge.textContent=tgt+'s'; }
+function todayList(){ const today=new Date(); today.setHours(0,0,0,0); return calls.filter(c=>{const d=new Date(c.t); d.setHours(0,0,0,0); return d.getTime()===today.getTime();}); }
+function renderTargetBars(){ const n=todayList().length; const tgt=Math.max(1, parseInt($('targetCalls').value||'25',10)); callsBadge.textContent=`${n} / ${tgt}`; callsFill.style.width=Math.min(100, Math.round((n/tgt)*100))+'%';
+const dayStart=new Date(); dayStart.setHours(0,0,0,0); const elapsed=(Date.now()-dayStart.getTime())/1000; const shiftSeconds=parseFloat($('shiftLen').value||'7.6')*3600; const proj=Math.round((n/Math.max(1,elapsed))*shiftSeconds); callsStatus.textContent='Projected '+(isFinite(proj)?proj:0); renderAHTBar(); }
+const logTBody=document.querySelector('#logTbl tbody');
+function renderAverages(){ const list=todayList(); const n=list.length||0; let sumH=0,sumA=0; list.forEach(c=>{sumH+=c.hold||0; sumA+=c.acw||0;}); const avH=n?Math.round(sumH/n):0, avA=n?Math.round(sumA/n):0; $('avgHoldPill').textContent='Avg Hold/call: '+avH+'s'; $('avgAcwPill').textContent='Avg ACW/call: '+avA+'s'; $('avgHoldPill').classList.toggle('bd', avH>holdTarget); $('avgAcwPill').classList.toggle('bd', avA>acwTarget); }
+function updLog(){
+const list=todayList(); logTBody.innerHTML=''; list.forEach((c,i)=>{ const over=c.total>parseInt($('targetAHT').value||'1100',10); const holdOver=(c.hold||0)>holdTarget; const acwOver=(c.acw||0)>acwTarget;
+const tr=document.createElement('tr'); tr.innerHTML=`<td>${i+1}</td><td>${c.talk}s</td><td class="${holdOver?'bd':''}">${c.hold}s</td><td class="${acwOver?'bd':''}">${c.acw}s</td><td>${c.hSegs||0}</td><td>${c.total}s</td><td class="center ${over?'bd':'ok'}">${over?'Yes':'No'}</td>`; logTBody.appendChild(tr); });
+const n=list.length; const sumTalk=list.reduce((a,c)=>a+(c.talk||0),0); const sumHold=list.reduce((a,c)=>a+(c.hold||0),0); const sumACW=list.reduce((a,c)=>a+(c.acw||0),0); const sumSegs=list.reduce((a,c)=>a+(c.hSegs||0),0); const sumTot=list.reduce((a,c)=>a+(c.total||0),0); const aht=n?Math.round(sumTot/n):0;
+updateLogForecast();
+$('tfCount').textContent=n; $('tfTalk').textContent=(n?Math.round(sumTalk/n):0)+'s'; $('tfHold').textContent=(n?Math.round(sumHold/n):0)+'s'; $('tfACW').textContent=(n?Math.round(sumACW/n):0)+'s'; $('tfSegs').textContent=(n?Math.round(sumSegs/n):0); $('tfTotal').textContent=(n?Math.round(sumTot/n):0)+'s'; $('tfOver').textContent='AHT: '+String(Math.floor(aht/60)).padStart(2,'0')+':'+String(aht%60).padStart(2,'0');
+}
+$('exportCSV').addEventListener('click', ()=>{ let csv="Talk,Hold,ACW,Total,Time\n"; todayList().slice().reverse().forEach(c=> csv+=`${c.talk},${c.hold},${c.acw},${c.total},${new Date(c.t).toLocaleString()}\n`); const blob=new Blob([csv],{type:"text/csv"}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='calls_today.csv'; a.click(); });
+$('importCSVBtn').addEventListener('click',()=> $('importCSV').click());
+$('importCSV').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ const lines=r.result.split(/\r?\n/).filter(Boolean).slice(1);
+lines.forEach(L=>{ const p=L.split(','); if(p.length<5) return; const talk=+p[0]||0, hold=+p[1]||0, acw=+p[2]||0, total=+p[3]||talk+hold+acw, t=Date.parse(p.slice(4).join(','))||Date.now(); calls.unshift({t,talk,hold,acw,total,hSegs:0}); });
+updLog(); renderTargetBars(); renderAverages(); $('importCSV').value=''; }; r.readAsText(f);
+});
+$('resetToday').addEventListener('click', ()=>{ if(!confirm("Reset all today’s calls?")) return; const today=new Date(); today.setHours(0,0,0,0); calls=calls.filter(c=>{const d=new Date(c.t); d.setHours(0,0,0,0); return d.getTime()!==today.getTime();}); updLog(); renderTargetBars(); renderAverages(); });
+
+/* ================= Authorisations ================= */
+/* Limits */
+const PLAN_LIMIT_STANDARD = 500000; // $500k
+const REMISSION_LIMIT_STANDARD = 75000; // $75k
+const REMISSION_LIMIT_SOPH = 10000; // $10k
+
+$('reqType').addEventListener('change', syncAuthView);
+$('clientType').addEventListener('change', ()=>{ assessPlan(); assessRemission(); });
+
+function syncAuthView(){
+const t=$('reqType').value;
+$('planBox').classList.toggle('hidden', t!=='plan');
+$('remBox').classList.toggle('hidden', t!=='remission');
+}
+
+function pp36Calc(total){
+// amounts to clear in 36 months (approx): weekly, fortnightly, monthly
+const monthly = total/36;
+const weekly = total/(36*52/12); // 36 months ≈ 156 weeks
+const fortnight = total/(36*26/12); // ≈ 78 fortnights
+return {weekly, fortnight, monthly};
+}
+function ppEtaCalc(total, freq, amount){
+if(amount<=0) return Infinity;
+const per = (freq==='weekly')? amount*52 : (freq==='fortnightly'? amount*26 : amount*12);
+const years = total/Math.max(1,per);
+const months = Math.ceil(years*12);
+const yrs = Math.floor(months/12), mos = months%12;
+return {months, label: (months===Infinity?'—': (yrs?`${yrs}y `:'')+`${mos}m`)};
+}
+
+function assessPlan(){
+const debt=n($('ppDebt').value), freq=$('ppFreq').value, amt=n($('ppAmount').value);
+const ctype=$('clientType').value;
+const hasInputs = debt>0;
+
+// fill breakdowns
+if(hasInputs){
+const b=pp36Calc(debt);
+$('pp36').textContent=`Wk $${b.weekly.toFixed(2)} • FN $${b.fortnight.toFixed(2)} • Mth $${b.monthly.toFixed(2)}`;
+const eta=ppEtaCalc(debt,freq,amt);
+$('ppEta').textContent = (amt>0) ? eta.label : '—';
+}else{
+$('pp36').textContent='—'; $('ppEta').textContent='—';
+}
+
+// authorisation logic
+const box=$('ppAuth');
+if(!hasInputs){ box.className='alert'; box.textContent='Enter values to assess authorisation.'; return; }
+
+if(ctype==='standard'){
+if(debt>PLAN_LIMIT_STANDARD){
+box.className='alert bad';
+box.textContent=`Over authorisation for STANDARD client (>${fmt(PLAN_LIMIT_STANDARD)}). Escalate.`;
+}else{
+box.className='alert ok';
+box.textContent=`Within authorisation for STANDARD client (≤ ${fmt(PLAN_LIMIT_STANDARD)}).`;
+}
+}else{ // sophisticated
+box.className='alert warn';
+box.textContent='Sophisticated client: after entering plan details, please check scripting.';
+}
+}
+$('ppCalcBtn').addEventListener('click', assessPlan);
+['ppDebt','ppAmount','ppFreq'].forEach(id=> $(id).addEventListener('input', assessPlan));
+
+function assessRemission(){
+const amt=n($('rmAmt').value); const ctype=$('clientType').value; const box=$('rmAuth');
+if(!(amt>0)){ box.className='alert'; box.textContent='Enter a remission amount to assess authorisation.'; return; }
+if(ctype==='standard'){
+if(amt>REMISSION_LIMIT_STANDARD){ box.className='alert bad'; box.textContent=`Over authorisation for STANDARD client (>${fmt(REMISSION_LIMIT_STANDARD)}). Escalate.`; }
+else { box.className='alert ok'; box.textContent=`Within authorisation for STANDARD client (≤ ${fmt(REMISSION_LIMIT_STANDARD)}).`; }
+}else{
+if(amt>REMISSION_LIMIT_SOPH){ box.className='alert bad'; box.textContent=`Over authorisation for SOPHISTICATED client (>${fmt(REMISSION_LIMIT_SOPH)}). Escalate.`; }
+else { box.className='alert ok'; box.textContent=`Within authorisation for SOPHISTICATED client (≤ ${fmt(REMISSION_LIMIT_SOPH)}).`; }
+}
+}
+$('rmCheckBtn').addEventListener('click', assessRemission);
+$('rmAmt').addEventListener('input', assessRemission);
+
+/* ================= Import / Export & Restart ================= */
+function exportAll(){
+const dash = localStorage.getItem(LS_DASH)||'{}';
+const payload = { dash: JSON.parse(dash), calls };
+const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='agent_tools_backup.json'; a.click();
+}
+function importAll(file){
+const r=new FileReader(); r.onload=()=>{ try{
+const d=JSON.parse(r.result||'{}');
+if(d.dash) localStorage.setItem(LS_DASH, JSON.stringify(d.dash));
+calls = Array.isArray(d.calls)? d.calls : [];
+loadDash(); calcDash(); setSkillTargets(); updLog(); renderTargetBars(); renderAverages();
+alert('Imported successfully.');
+}catch(err){ alert('Import failed: '+err.message); } };
+r.readAsText(file);
+}
+$('exportBtn').addEventListener('click', exportAll);
+$('importBtn').addEventListener('click', ()=> $('importFile').click());
+$('importFile').addEventListener('change', e=>{ const f=e.target.files[0]; if(f) importAll(f); });
+
+$('restartBtn').addEventListener('click', ()=>{
+if(!confirm('This will clear dashboard data and today’s stopwatch calls. Continue?')) return;
+try{ localStorage.removeItem(LS_DASH); }catch(e){}
+calls=[];
+dashState.sum={sick:0,lwop:0,ncns:0};
+$('role').value='FT'; $('workdays').value=21; $('sickCounts').value='yes'; $('rate').value=27.16;
+$('sick').value=0; $('lwop').value=0; $('ncns').value=0;
+$('rosterStart').value='08:00'; $('rosterEnd').value='16:00'; $('wentHome').value='';
+$('skillset').value='DebtT1Only'; $('targetAHT').value=1100; $('shiftLen').value='7.6'; $('targetCalls').value=25;
+setSkillTargets(); calcDash(); updLog(); renderTargetBars(); renderAHTBar(); renderAverages();
+alert('Sheet restarted.');
+});
+
+/* ================= Init ================= */
+(function init(){
+loadDash();
+const now=new Date();
+if(!$('month').value){ $('month').value = now.toISOString().slice(0,7); $('workdays').value=bizDays($('month').value); }
+calcDash(); setSkillTargets(); renderTargetBars(); renderAHTBar(); updLog(); renderAverages(); syncAuthView();
+})();
+function fmt(x){ return '$'+Number(x).toLocaleString(undefined,{maximumFractionDigits:0}); }
+
+/* ================= Forecasts ================= */
+function businessDaysUpToToday(ym){
+  try{
+    const [Y,M]=ym.split('-').map(Number);
+    const today=new Date();
+    const d=new Date(Y, M-1, 1);
+    let c=0;
+    while(d.getMonth()===M-1){
+      const k=d.getDay();
+      if(k!==0 && k!==6){
+        if(Y<today.getFullYear() || (Y===today.getFullYear() && M<today.getMonth()+1)) c++;
+        else if(Y>today.getFullYear() || (Y===today.getFullYear() && M>today.getMonth()+1)) { /* future */ }
+        else if(d.getDate()<=today.getDate()) c++;
+      }
+      d.setDate(d.getDate()+1);
+    }
+    return Math.max(1,c);
+  }catch(e){ return 1; }
+}
+function fmtPct(x){ return (isFinite(x)? x.toFixed(2)+'%':'—'); }
+function fmtDollars(v){ return '$'+(Number(v)||0).toFixed(2); }
+
+function updateAttendanceForecast(){
+  try{
+    const rate=n($('rate').value)||27.16;
+    const hpd=hoursPerDay();
+    const wd = n($('workdays').value)||bizDays($('month').value);
+    const elapsed = businessDaysUpToToday($('month').value);
+    const schedTotal = wd*hpd;
+
+    const sickDays=n($('sick').value), lwopDays=n($('lwop').value), ncnsDays=n($('ncns').value);
+    const sickCounts=($('sickCounts').value==='yes');
+    const sickH=(sickCounts?sickDays*hpd:0), lwopH=lwopDays*hpd, ncnsH=ncnsDays*hpd;
+    const absentSoFar = sickH+lwopH+ncnsH + (dashState.sum?.sick||0) + (dashState.sum?.lwop||0) + (dashState.sum?.ncns||0);
+    const etimeSoFar = (dashState.sum?.etime||0);
+
+    const attIfHold = (schedTotal>0)? Math.max(0,(schedTotal-absentSoFar)/schedTotal)*100 : 100;
+
+    const pacePerDay = absentSoFar / Math.max(1, Math.min(elapsed, wd));
+    const absentProjected = pacePerDay * wd;
+    const attIfPace = (schedTotal>0)? Math.max(0,(schedTotal-absentProjected)/schedTotal)*100 : 100;
+
+    const maxAbsentFor95 = 0.05 * schedTotal;
+    const allowance = Math.max(0, maxAbsentFor95 - absentSoFar);
+
+    const lostSoFar = (absentSoFar + etimeSoFar) * rate;
+    const paceLostPerDay = (lostSoFar / Math.max(1, Math.min(elapsed, wd)));
+    const payProjected = paceLostPerDay * wd;
+
+    $('attIfHold').textContent = fmtPct(attIfHold);
+    $('attIfPace').textContent = fmtPct(attIfPace);
+    $('attAllowance').textContent = allowance.toFixed(1)+' h';
+    $('payProj').textContent = fmtDollars(payProjected);
+
+    let advice = '';
+    if(attIfHold>=95) advice = 'You can still reach ≥95% if there are no more absences this month.';
+    else advice = 'To reach ≥95%, avoid further absences. Remaining allowance: '+allowance.toFixed(1)+'h.';
+    $('attAdvice').textContent = advice;
+  }catch(e){}
+}
+
+function updateLogForecast(){
+  try{
+    const list = todayList();
+    const nCalls = list.length;
+    const sumTot = list.reduce((a,c)=>a+(c.total||((c.talk||0)+(c.hold||0)+(c.acw||0))),0);
+    const aht = nCalls? Math.round(sumTot/nCalls) : 0;
+    const hpd = hoursPerDay();
+    const effective = Math.max(0, hpd*3600 - 30*60); // subtract 30m break
+
+    const tBadge=$('targetBadge'); const target = tBadge? parseFloat(tBadge.textContent) : 0;
+    const projNow = aht? Math.floor(effective / aht) : 0;
+    const projTarget = target? Math.floor(effective / target) : 0;
+    $('ahtSoFar').textContent = (aht||0)+'s';
+    $('projCallsNow').textContent = projNow;
+    $('projCallsTarget').textContent = projTarget;
+    $('projGapCalls').textContent = Math.max(0, projTarget - projNow);
+    $('logAdvice').textContent = target && aht ? (aht<=target? 'Nice: keep pace.' : 'Tip: trim hold/ACW on next calls to close the gap.') : '—';
+  }catch(e){}
+}
+
+</script>
+</body>
+</html>
